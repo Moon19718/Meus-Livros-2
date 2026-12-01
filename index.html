@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus livros</title>
+<style>
+  body { font: 16px Arial, sans-serif; max-width: 850px; margin: 30px auto; padding: 0 16px; color: #292638; }
+  input, textarea, button { font: inherit; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+  input { width: calc(100% - 22px); margin: 6px 0 12px; }
+  textarea { width: calc(100% - 22px); height: 55vh; resize: vertical; line-height: 1.6; }
+  button { cursor: pointer; background: #6849a5; color: white; border: 0; margin: 8px 4px 8px 0; }
+  #status { color: #526b4e; }
+</style>
+
+<h1>Meus livros ✍️</h1>
+<label>Livro</label>
+<input id="livro" placeholder="Título do livro">
+<label>Capítulo</label>
+<input id="capitulo" placeholder="Ex.: Capítulo 1 — O começo">
+<textarea id="texto" placeholder="Comece a escrever..."></textarea>
+<br>
+<button onclick="salvar()">Salvar</button>
+<button onclick="baixar()">Baixar capítulo</button>
+<span id="status"></span>
+
+<script>
+const campos = ["livro", "capitulo", "texto"];
+campos.forEach(id => {
+  document.getElementById(id).value = localStorage.getItem(id) || "";
+});
+
+function salvar() {
+  campos.forEach(id =>
+    localStorage.setItem(id, document.getElementById(id).value)
+  );
+  document.getElementById("status").textContent = "Salvo neste aparelho!";
+}
+
+function baixar() {
+  const livro = document.getElementById("livro").value || "meu-livro";
+  const capitulo = document.getElementById("capitulo").value;
+  const texto = document.getElementById("texto").value;
+  const arquivo = new Blob([livro + "\n" + capitulo + "\n\n" + texto], {
+    type: "text/plain;charset=utf-8"
+  });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(arquivo);
+  link.download = livro.replace(/[^\w-]/g, "_") + ".txt";
+  link.click();
+  URL.revokeObjectURL(link.href);
+</script>
+</html>
